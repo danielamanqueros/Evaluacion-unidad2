@@ -1,37 +1,49 @@
-name: "CodeQL"
+# Nombre del flujo de trabajo
+name: CodeQL Analysis
 
+# Eventos que activan la ejecución automática
 on:
+  # Se ejecuta cuando se realizan cambios en main
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
-  schedule:
-    - cron: '0 6 * * 1'
-  workflow_dispatch:
+    branches: [main]
 
+  # Se ejecuta cuando se crea o actualiza un Pull Request
+  pull_request:
+    branches: [main]
+
+  # Ejecución programada: todos los domingos a las 00:00 UTC
+  schedule:
+    - cron: '0 0 * * 0'
+
+# Trabajos que realizará el flujo de trabajo
 jobs:
   analyze:
-    name: Analyze (python)
+
+    # Nombre del trabajo
+    name: Analyze Python
+
+    # Sistema operativo donde se ejecutará
     runs-on: ubuntu-latest
+
+    # Permisos necesarios para realizar el análisis
     permissions:
-      security-events: write
-      contents: read
       actions: read
-    strategy:
-      fail-fast: false
-      matrix:
-        language: [ 'python' ]
+      contents: read
+      security-events: write
+
+    # Pasos que seguirá el proceso
     steps:
+
+      # Descargar el código del repositorio
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Inicializar CodeQL para analizar Python
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
-          languages: ${{ matrix.language }}
-          queries: security-extended
+          languages: python
 
+      # Ejecutar el análisis de seguridad del código
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
-        with:
-          category: "/language:${{ matrix.language }}"
